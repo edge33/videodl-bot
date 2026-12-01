@@ -4,7 +4,7 @@ FROM node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad
 FROM base AS dependencies
 WORKDIR /app
 # renovate: datasource=npm depName=pnpm
-ARG PNPM_VERSION=12.23.0
+ARG PNPM_VERSION=12.25.1
 RUN npm install --global pnpm@${PNPM_VERSION}
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --prod --frozen-lockfile
