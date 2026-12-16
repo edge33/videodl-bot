@@ -32,7 +32,7 @@ jobs:
             echo 'Configure RELEASE_PLEASE_TOKEN so release PRs trigger CI.' >&2
             exit 1
           fi
-      - uses: googleapis/release-please-action@v5.0.2
+      - uses: googleapis/release-please-action@v5.0.3
         id: release
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
