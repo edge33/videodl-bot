@@ -15,8 +15,8 @@ ARG CA_CERTIFICATES_VERSION=20250419~deb12u2
 # renovate: datasource=repology depName=debian_12/curl versioning=deb
 ARG CURL_VERSION=7.88.1-10+deb12u15
 # Each release asset keeps its own digest so Renovate updates both architectures.
-ARG YT_DLP_AMD64=2026.12.06@babeaad74de6d6457ea026b3934fff8de57e0d65a353d93895957af07c427046
-ARG YT_DLP_ARM64=2026.12.06@08f4e51c5b8ed97db1a9ee4b0a30d4865472223f8ebb8684dc343f726e2cac31
+ARG YT_DLP_AMD64=2026.12.12@57fb976d662123be366065e364f0f4a8924007c2988c7b1ca3b309201333cc7a
+ARG YT_DLP_ARM64=2026.12.12@13bfe554bc33a4c476a57f95484ddc3003a67d57381002ce2193005b84cbb81a
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates=${CA_CERTIFICATES_VERSION} curl=${CURL_VERSION} \
     && case "$(dpkg --print-architecture)" in \
       amd64) asset=yt-dlp_linux; release="$YT_DLP_AMD64" ;; \
