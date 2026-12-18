@@ -7,11 +7,24 @@
     "customManagers:biomeVersions"
   ],
   "rangeStrategy": "pin",
+  "semanticCommits": "enabled",
   "automerge": false,
   "lockFileMaintenance": {
     "enabled": true
   },
   "packageRules": [
+    {
+      "matchDepTypes": ["dependencies"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "matchPackageNames": ["node"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "matchFileNames": ["Dockerfile"],
+      "semanticCommitType": "fix"
+    },
     {
       "matchPackageNames": ["node", "@types/node"],
       "groupName": "Node.js runtime and types"
