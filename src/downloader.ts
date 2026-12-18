@@ -8,6 +8,7 @@ import type { Format } from "./video.ts";
 interface Metadata {
   id?: unknown;
   title?: unknown;
+  channel?: unknown;
   duration?: unknown;
   live_status?: unknown;
   availability?: unknown;
@@ -15,6 +16,21 @@ interface Metadata {
 interface Probe {
   format?: { format_name?: string; duration?: string };
   streams?: { codec_type?: string; codec_name?: string; height?: number }[];
+}
+
+function filenamePart(value: unknown, fallback: string): string {
+  if (typeof value !== "string") return fallback;
+  const clean = value
+    .normalize("NFC")
+    .replace(/[<>:"/\\|?*\p{C}\s]+/gu, " ")
+    .replace(/^[. ]+|[. ]+$/g, "");
+  // Leave room under 255 bytes for both parts, a copy number and the extension.
+  let part = "";
+  for (const character of clean) {
+    if (Buffer.byteLength(part + character) > 115) break;
+    part += character;
+  }
+  return part.trimEnd() || fallback;
 }
 
 function failureReason(error: unknown): string {
@@ -194,7 +210,7 @@ export function createDownloader(options: DownloadOptions): Downloader {
             // Full metadata can exceed the process output buffer for videos
             // with many audio tracks; only request fields used by policy.
             "--print",
-            "%(.{id,title,duration,live_status,availability})j",
+            "%(.{id,title,channel,duration,live_status,availability})j",
             "--skip-download",
             "--",
             url,
@@ -214,14 +230,9 @@ export function createDownloader(options: DownloadOptions): Downloader {
             "Source is unavailable, restricted, live, or exceeds the duration limit.",
           );
         log("metadata_validated", { durationSeconds: metadata.duration });
-        const title =
-          metadata.title
-            .normalize("NFKC")
-            .replace(/[^a-zA-Z0-9 _-]/g, "")
-            .trim()
-            .slice(0, 80) || "video";
+        const channel = filenamePart(metadata.channel, "Unknown channel");
+        const title = filenamePart(metadata.title, "video");
         const extension = job.format === "mp3" ? "mp3" : "mp4";
-        const filename = `${title} [${job.videoId}] ${job.format}-${id}.${extension}`;
         const cap = job.format === "mp4_720" ? 720 : 1080;
         const format =
           job.format === "mp3"
@@ -276,12 +287,20 @@ export function createDownloader(options: DownloadOptions): Downloader {
         const artifact = join(stage, `media.${extension}`);
         await checkSpace();
         await validate(artifact);
-        signal.throwIfAborted();
         phase = "publication";
         log("download_phase_started");
         // link is atomic and fails on an existing destination; rename would overwrite.
-        await link(artifact, join(directory, filename));
-        return filename;
+        for (let copy = 1; !signal.aborted; copy++) {
+          const suffix = copy === 1 ? "" : ` (${copy})`;
+          const filename = `${channel} - ${title}${suffix}.${extension}`;
+          try {
+            await link(artifact, join(directory, filename));
+            return filename;
+          } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+          }
+        }
+        throw signal.reason;
       } catch (error) {
         if (deadline.aborted)
           throw new DownloadError("Active job deadline exceeded.");
