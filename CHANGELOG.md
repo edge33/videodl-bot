@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/edge33/videodl-bot/compare/v0.2.0...v0.2.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **deps:** update yt-dlp to 2026.12.12 ([#48](https://github.com/edge33/videodl-bot/issues/48)) ([70d3e97](https://github.com/edge33/videodl-bot/commit/70d3e9786b374f132d96e8c1a7ff53b7abef0adc))
+
 ## [0.2.0](https://github.com/edge33/videodl-bot/compare/v0.1.1...v0.2.0) (2026-11-27)
 
 
