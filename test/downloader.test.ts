@@ -29,6 +29,7 @@ async function fixture(
   const calls: string[][] = [];
   const metadata = {
     id: job.videoId,
+    channel: "../Café",
     title: "A / title ♥",
     duration: 60,
     live_status: "not_live",
@@ -143,7 +144,7 @@ for (const format of ["mp3", "mp4_720", "mp4_1080"] as const) {
       f.job,
       new AbortController().signal,
     );
-    assert.match(name, /^A {2}title \[abcDEF_12-3\]/);
+    assert.equal(name, `Café - A title ♥.${format === "mp3" ? "mp3" : "mp4"}`);
     assert.equal(await readFile(join(f.directory, name), "utf8"), "media");
     assert.deepEqual(await readdir(join(f.directory, ".staging")), []);
     const args = f.calls[1] as string[];
@@ -190,10 +191,67 @@ test("rejects absent, invalid, and nonpositive durations", async (t) => {
 
 test("falls back to a safe title when sanitization removes every character", async (t) => {
   const f = await fixture(t);
-  f.metadata.title = "♥";
-  assert.match(
+  f.metadata.title = "...///";
+  assert.equal(
     await createDownloader(f.options)(f.job, new AbortController().signal),
-    /^video /,
+    "Café - video.mp3",
+  );
+});
+
+test("uses a fallback when channel metadata is missing", async (t) => {
+  const f = await fixture(t);
+  Reflect.deleteProperty(f.metadata, "channel");
+  assert.equal(
+    await createDownloader(f.options)(f.job, new AbortController().signal),
+    "Unknown channel - A title ♥.mp3",
+  );
+});
+
+test("bounds multibyte names without splitting characters", async (t) => {
+  const f = await fixture(t);
+  f.metadata.title = f.metadata.channel = "🎵".repeat(100);
+  const part = "🎵".repeat(28);
+  assert.equal(
+    await createDownloader(f.options)(f.job, new AbortController().signal),
+    `${part} - ${part}.mp3`,
+  );
+});
+
+test("numbers repeated downloads without overwriting existing files", async (t) => {
+  const f = await fixture(t, "mp4_720");
+  const download = createDownloader(f.options);
+  const signal = new AbortController().signal;
+  const original = join(f.directory, "Café - A title ♥.mp4");
+  await writeFile(original, "original");
+  assert.equal(await download(f.job, signal), "Café - A title ♥ (2).mp4");
+  assert.equal(await download(f.job, signal), "Café - A title ♥ (3).mp4");
+  assert.equal(await readFile(original, "utf8"), "original");
+});
+
+test("cancellation during validation prevents publication", async (t) => {
+  const f = await fixture(t);
+  const controller = new AbortController();
+  f.options.run = async (request) => {
+    const output = await f.run(request);
+    if (request.command === "ffprobe") controller.abort();
+    return output;
+  };
+  await assert.rejects(createDownloader(f.options)(f.job, controller.signal), {
+    name: "AbortError",
+  });
+  assert.deepEqual(await readdir(f.directory), [".staging"]);
+});
+
+test("propagates publication failures other than name collisions", async (t) => {
+  const f = await fixture(t);
+  f.options.run = async (request) => {
+    const output = await f.run(request);
+    if (request.command === "ffprobe") await rm(request.args.at(-1) as string);
+    return output;
+  };
+  await assert.rejects(
+    createDownloader(f.options)(f.job, new AbortController().signal),
+    { code: "ENOENT" },
   );
 });
 
@@ -358,9 +416,9 @@ if (path.basename(process.argv[1]) === 'ffprobe') {
   });
   delete f.options.run;
   delete f.options.freeBytes;
-  assert.match(
+  assert.equal(
     await createDownloader(f.options)(f.job, new AbortController().signal),
-    /mp4_1080-[0-9a-f-]{36}\.mp4$/,
+    "Café - A title ♥.mp4",
   );
 });
 

@@ -124,8 +124,10 @@ not improve the fidelity of the source.
 
 Files stage in `DOWNLOAD_DIR/.staging/<unique-id>`. FFprobe validates duration,
 container, codecs, and resolution, and the bot checks final size before publishing
-to the flat output directory. Names contain a sanitized bounded title, video ID,
-format, and unique ID. An atomic hard link prevents overwrites; the output
+to the flat output directory. Files are named `Channel name - Video title.mp4` or
+`Channel name - Video title.mp3`. Both parts are sanitized and limited to 115 UTF-8
+bytes each. Missing channel names use `Unknown channel`. If a name is taken, the
+bot adds ` (2)`, ` (3)`, and so on before the extension. An atomic hard link prevents overwrites; the output
 filesystem must support hard links. Temporary files are removed after success,
 failure, cancellation, or graceful shutdown.
 
