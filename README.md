@@ -272,6 +272,10 @@ gzip indexes, which Bookworm security does not publish.
 Node, pnpm, and Biome updates are grouped to keep their pins together. Stable
 major updates are offered for review; automerge is disabled.
 
+Renovate uses `fix(deps):` for production dependencies, Node.js runtime versions,
+and Dockerfile updates. Preserve that prefix when squash merging so Release Please
+can open or update a release PR. Standalone `@types/node` updates remain chores.
+
 Enable the [Mend Renovate GitHub App](https://github.com/apps/renovate) for this
 repository and merge this configuration into the default branch to activate it.
 The repository configuration alone does not install or authorize the app. No bot
