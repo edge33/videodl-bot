@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.2](https://github.com/edge33/videodl-bot/compare/v0.2.1...v0.2.2) (2026-12-19)
+
+
+### Features
+
+* name downloads by channel and video title ([#50](https://github.com/edge33/videodl-bot/issues/50)) ([2610d51](https://github.com/edge33/videodl-bot/commit/2610d51a06b50702984829526946b6dbc3e75256))
+
+
+### Bug Fixes
+
+* **deps:** update node.js to 83b11e2 ([#52](https://github.com/edge33/videodl-bot/issues/52)) ([d4e9363](https://github.com/edge33/videodl-bot/commit/d4e93633ec8245e7375b3219e6f56007618958ff))
+* **deps:** update node.js to 91800df ([#53](https://github.com/edge33/videodl-bot/issues/53)) ([6e33de4](https://github.com/edge33/videodl-bot/commit/6e33de4b1a53426f26540394202fc050c6c04baa))
+
 ## [0.2.1](https://github.com/edge33/videodl-bot/compare/v0.2.0...v0.2.1) (2026-12-18)
 
 
