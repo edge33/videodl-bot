@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.3](https://github.com/edge33/videodl-bot/compare/v0.2.2...v0.2.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** update dependency grammy to v1.48.1 ([#55](https://github.com/edge33/videodl-bot/issues/55)) ([37fb187](https://github.com/edge33/videodl-bot/commit/37fb187fc1089d16972040caa2a5b66d871e6549))
+* **deps:** update dependency pnpm to v12.31.0 ([#56](https://github.com/edge33/videodl-bot/issues/56)) ([1f114c1](https://github.com/edge33/videodl-bot/commit/1f114c13542938c86d8c1e374c3978b210b3d125))
+
 ## [0.2.2](https://github.com/edge33/videodl-bot/compare/v0.2.1...v0.2.2) (2026-12-19)
 
 
